@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0d">
+<!-- 這個檔案由 design/invite_landing/build.js 產生，要改請改產生器再重跑 -->
+<title>VERHOP 撞球 邀請</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VERHOP">
+<meta property="og:title" content="VERHOP 撞球｜朋友揪你一起打撞球">
+<meta property="og:description" content="點開用 VERHOP 進房，或打開 VERHOP 點 🚪 輸入房號">
+<meta property="og:url" content="https://verhop.github.io/r/billiard/">
+<meta property="og:image" content="https://verhop.github.io/r/billiard/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VERHOP 撞球｜朋友揪你一起打撞球">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 黑底、靠左、大字，比照 app 內的邀請卡和限動海報；主色只在英文小標、短線、按鈕 */
+@font-face { font-family: Anton; src: url(/r/anton.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b0b0d;
+  color: #f2f2f2;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+main { width: 100%; max-width: 380px; margin: 0 auto; padding: 28px 24px 40px; }
+p { margin: 0; }
+.brand { font-family: Anton, Impact, sans-serif; font-size: 17px; letter-spacing: 4px; }
+.brand i { font-style: normal; font-size: 11px; letter-spacing: 3px; margin-left: 9px; color: #16C47F; }
+.ic { display: block; width: 96px; height: 96px; margin: 18px 0 0 -6px; transform: rotate(-8deg); }
+.name { display: block; width: 100%; max-width: 332px; height: auto; margin-top: 8px; }
+.join { font-family: Anton, Impact, sans-serif; font-size: 64px; letter-spacing: 4px; line-height: 1.1; margin-top: 28px; }
+.bar { width: 32px; height: 3px; background: #16C47F; margin-top: 14px; }
+.lead { font-size: 16px; font-weight: 800; color: rgba(255,255,255,.75); margin-top: 10px; }
+.cl { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: rgba(255,255,255,.38); margin-top: 26px; }
+.code { font-family: Anton, Impact, sans-serif; font-size: 48px; letter-spacing: 6px; line-height: 1.15; margin-top: 2px; }
+.open {
+  display: block;
+  margin-top: 20px;
+  background: #16C47F;
+  color: #000;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 17px 0;
+}
+.hint { color: rgba(255,255,255,.38); font-size: 13px; line-height: 1.8; margin-top: 22px; }
+.hidden { display: none; }
+/* 🆕 點房號就複製：房號本身是按鈕，「房號」旁邊小字提示，複製好了變主色「已複製」＋底部提示條 */
+button.code { display: block; background: none; border: 0; padding: 0; color: inherit; text-align: left; cursor: pointer; }
+.cp { font-size: 11px; letter-spacing: 1px; margin-left: 10px; color: rgba(255,255,255,.54); }
+.cp.done { color: #16C47F; }
+.toast { position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%); padding: 10px 18px; border-radius: 20px; background: #2a2a2e; color: #f2f2f2; font-size: 13px; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">VERHOP<i>BILLIARDS</i></p>
+  <img class="ic" src="icon.png" alt="">
+  <img class="name" src="name.png" alt="撞球" width="332" height="77">
+  <div class="bar"></div>
+  <p class="lead">朋友揪你一起打撞球</p>
+  <p class="cl">房號<span class="cp hidden" id="cp">點一下複製</span></p>
+  <button class="code" id="code" type="button">------</button>
+  <!-- Android：intent 連結叫起 VERHOP（LINE 等 app 的內建瀏覽器不會自動跳 app，靠這顆按鈕）。iPhone、電腦不顯示 -->
+  <a class="open hidden" id="open" href="#">用 VERHOP 打開</a>
+  <!-- 🆕 Android 有房號時換成「按上面的按鈕下載…會直接帶你到這間」（按鈕把房號交給 Play，裝好後 app 讀回來） -->
+  <p class="hint" id="hint">還沒有 VERHOP？即將在 Google Play 上架<br>裝好之後打開房門星球，貼上房號</p>
+  <p class="toast" id="toast">已複製到剪貼簿</p>
+</main>
+<script>
+(function () {
+  // 房號：6 碼英文數字（房號字元見 app 的 *_engine.dart _roomCodeChars），其他一律不顯示
+  var raw = new URLSearchParams(window.location.search).get('c') || '';
+  var code = raw.trim().toUpperCase();
+  if (!/^[A-Z0-9]{6}$/.test(code)) return;
+  var btn = document.getElementById('code');
+  btn.textContent = code;
+  // 🆕 點房號就複製（裝好 app 後在房門星球按「貼上房號」）
+  var cp = document.getElementById('cp');
+  var toast = document.getElementById('toast');
+  var timer = 0;
+  cp.classList.remove('hidden');
+  btn.addEventListener('click', function () {
+    function done() {
+      cp.textContent = '已複製';
+      cp.classList.add('done');
+      toast.classList.add('show');
+      clearTimeout(timer);
+      timer = setTimeout(function () { toast.classList.remove('show'); }, 1600);
+    }
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = code;
+      t.setAttribute('readonly', '');
+      t.style.position = 'fixed';
+      t.style.opacity = '0';
+      document.body.appendChild(t);
+      t.select();
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+      document.body.removeChild(t);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, fallback);
+    else fallback();
+  });
+  if (/Android/i.test(navigator.userAgent)) {
+    var open = document.getElementById('open');
+    // 🆕 S.market_referrer：沒裝 app 時 Chrome 會開 Play 商店，把「c=房號」交給 Play，裝好後 app 讀回來直接帶去房門（見 lib/auth_gate.dart 的 InviteLink）
+    open.href = 'intent://verhop.github.io/r/billiard/?c=' + code +
+      '#Intent;scheme=https;package=com.clawsj.verhop;S.market_referrer=' + encodeURIComponent('c=' + code) + ';end';
+    open.classList.remove('hidden');
+    document.getElementById('hint').innerHTML = '還沒有 VERHOP？按上面的按鈕下載<br>裝好、註冊完會直接帶你到這間';
+  }
+})();
+</script>
+</body>
+</html>

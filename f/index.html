@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0d">
+<!-- 這個檔案由 design/invite_landing/build.js 產生，要改請改產生器再重跑 -->
+<title>VERHOP 加好友</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VERHOP">
+<meta property="og:title" content="VERHOP｜朋友想加你好友">
+<meta property="og:description" content="點開用 VERHOP 加好友，或在好友星球輸入好友代碼">
+<meta property="og:url" content="https://verhop.github.io/f/">
+<meta property="og:image" content="https://verhop.github.io/f/og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VERHOP｜朋友想加你好友">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* 黑底、靠左、大字，比照 app 內的邀請卡和限動海報；主色只在英文小標、短線、按鈕 */
+@font-face { font-family: Anton; src: url(/r/anton.ttf); font-display: swap; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #0b0b0d;
+  color: #f2f2f2;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+main { width: 100%; max-width: 380px; margin: 0 auto; padding: 28px 24px 40px; }
+p { margin: 0; }
+.brand { font-family: Anton, Impact, sans-serif; font-size: 17px; letter-spacing: 4px; }
+.brand i { font-style: normal; font-size: 11px; letter-spacing: 3px; margin-left: 9px; color: #6EC6FF; }
+.ic { display: block; width: 96px; height: 96px; margin: 18px 0 0 -6px; transform: rotate(-8deg); }
+.name { display: block; width: 100%; max-width: 332px; height: auto; margin-top: 8px; }
+.join { font-family: Anton, Impact, sans-serif; font-size: 58px; letter-spacing: 4px; line-height: 1.1; margin-top: 28px; }
+.bar { width: 32px; height: 3px; background: #6EC6FF; margin-top: 14px; }
+.lead { font-size: 16px; font-weight: 800; color: rgba(255,255,255,.75); margin-top: 10px; }
+.cl { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: rgba(255,255,255,.38); margin-top: 26px; }
+.code { font-family: Anton, Impact, sans-serif; font-size: 48px; letter-spacing: 6px; line-height: 1.15; margin-top: 2px; }
+/* 🆕 好友代碼 12 碼：12 碼依螢幕寬縮放才不會擠成兩行 */
+.code.friend { font-size: min(40px, 9.4vw); letter-spacing: 2px; white-space: nowrap; }
+.open {
+  display: block;
+  margin-top: 20px;
+  background: #6EC6FF;
+  color: #000;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 12px;
+  padding: 17px 0;
+}
+.hint { color: rgba(255,255,255,.38); font-size: 13px; line-height: 1.8; margin-top: 22px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand">VERHOP<i>FRIENDS</i></p>
+  <img class="ic" src="icon.png" alt="">
+  <img class="name" src="name.png" alt="加好友" width="332" height="70">
+  <div class="bar"></div>
+  <p class="lead">朋友想加你好友</p>
+  <p class="cl">好友代碼</p>
+  <p class="code friend" id="code">------------</p>
+  <!-- Android：intent 連結叫起 VERHOP（LINE 等 app 的內建瀏覽器不會自動跳 app，靠這顆按鈕）。iPhone、電腦不顯示 -->
+  <a class="open hidden" id="open" href="#">用 VERHOP 打開</a>
+  <p class="hint">還沒有 VERHOP？即將在 Google Play 上架<br>裝好、註冊完，回來再點一次這個連結就能加好友</p>
+</main>
+<script>
+(function () {
+  // 好友代碼：12 碼英文數字（2026-12-11 改名 VERHOP 後沒有前綴；舊連結帶 PULLUP-／VERHOP- 也接受；見 app 的 friend_service.dart），其他一律不顯示
+  var raw = (new URLSearchParams(window.location.search).get('c') || '').trim().toUpperCase();
+  if (raw.indexOf('PULLUP-') === 0 || raw.indexOf('VERHOP-') === 0) raw = raw.slice(7);
+  if (!/^[A-Z0-9]{12}$/.test(raw)) return;
+  document.getElementById('code').textContent = raw;
+  if (/Android/i.test(navigator.userAgent)) {
+    var open = document.getElementById('open');
+    open.href = 'intent://verhop.github.io/f/?c=' + raw +
+      '#Intent;scheme=https;package=com.clawsj.verhop;end';
+    open.classList.remove('hidden');
+  }
+})();
+</script>
+</body>
+</html>
